@@ -563,7 +563,7 @@ export function Portal() {
                   <div className="field"><label htmlFor="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" autoComplete="username" required /></div>
                   <div className="field"><label htmlFor="password">PASSWORD</label><input id="password" name="password" type="password" autoComplete="current-password" required /></div>
                   {authError && <p className="form-error" role="alert">{authError}</p>}
-                  <button className="button button-primary" disabled={busy || DEMO_MODE} type="submit">{busy ? "SIGNING IN…" : "SIGN IN"} <span aria-hidden="true">↗</span></button>
+                  <button className="button button-primary" disabled={busy} type="submit">{busy ? "SIGNING IN…" : "SIGN IN"} <span aria-hidden="true">↗</span></button>
                 </form>
               )}
               {!DEMO_MODE && view !== "invite" ? (
