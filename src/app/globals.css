@@ -22,9 +22,7 @@ a { color: inherit; }
 
 .site-header { min-height: 82px; padding: 16px clamp(20px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 11px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
-.brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); color: white; font: 700 24px/1 var(--font-display); letter-spacing: -3px; }
-.brand-mark span { color: var(--lime); }
-.brand-name { font: 700 12px/1.05 var(--font-display); letter-spacing: 1.5px; }
+.brand-logo { width: 64px; height: 64px; object-fit: contain; }
 .header-right { display: flex; align-items: center; gap: 24px; }
 .event-date { font-size: 11px; font-weight: 800; letter-spacing: 1.1px; }
 .event-date i { display: inline-block; width: 8px; height: 8px; margin: 0 7px; border-radius: 50%; background: var(--orange); }
@@ -86,9 +84,6 @@ a { color: inherit; }
 .radio-options label { display: flex; align-items: center; gap: 6px; font-size: 11px; }
 .radio-options input { accent-color: var(--blue); }
 .form-error { min-height: 16px; margin: 0; color: #a22a12; font-size: 12px; font-weight: 700; }
-.demo-box { margin-top: 20px; padding: 13px; border: 1.5px dashed var(--ink); background: #f4f0e5; }
-.demo-box strong { display: block; font-size: 10px; letter-spacing: .7px; }
-.demo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .auth-link { margin-top: 17px; padding: 0; border: 0; background: none; font-size: 11px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
 .dashboard { min-height: calc(100vh - 136px); max-width: 1440px; margin: 0 auto; padding: 30px clamp(16px, 4vw, 58px) 60px; }
@@ -142,7 +137,7 @@ tbody tr:last-child td { border-bottom: 0; }
 
 @media (max-width: 850px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(240px, .72fr); gap: 30px; }
-  .hero h1 { font-size: clamp(52px, 9vw, 76px); }
+  .hero h1 { font-size: clamp(48px, 7.5vw, 68px); }
   .dash-columns { grid-template-columns: 1fr; }
 }
 
@@ -168,16 +163,46 @@ tbody tr:last-child td { border-bottom: 0; }
   .auth-form { padding: 25px; }
   .dashboard { padding: 24px 13px 45px; }
   .dash-top { flex-direction: column; }
-  .user-actions { width: 100%; justify-content: space-between; }
-  .user-chip { margin-right: auto; padding: 0 10px; text-align: left; }
+  .user-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+  .user-chip { min-width: 0; flex: 1; margin-right: auto; padding: 0 10px; text-align: left; }
+  .user-chip strong { overflow-wrap: anywhere; }
   .stats { gap: 7px; }
-  .stat-card { min-height: 81px; padding: 11px; }
-  .stat-card span { font-size: 8px; }
+  .stat-card { min-width: 0; min-height: 81px; padding: 11px; }
+  .stat-card span { font-size: 8px; line-height: 1.3; }
   .stat-card strong { font-size: 25px; }
   .panel-heading { align-items: flex-start; flex-direction: column; }
-  .list-toolbar { width: 100%; flex-wrap: wrap; }
-  .list-toolbar .search-input { flex: 1 1 100%; }
+  .list-toolbar { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .list-toolbar .search-input { min-width: 0; grid-column: 1 / -1; }
+  .list-toolbar .button { width: 100%; min-height: 42px; padding: 0 8px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 680px; }
+  .panel-body { padding: 14px; }
+  .team-row { align-items: flex-start; }
+  .team-row > div { min-width: 0; overflow-wrap: anywhere; }
+  .site-footer span { overflow-wrap: anywhere; }
   .form-two { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .site-header { gap: 8px; padding: 8px 12px; }
+  .brand-logo { width: 56px; height: 56px; }
+  .header-right .button { gap: 6px; padding: 0 8px; font-size: 8px; }
+  .hero { padding: 30px 16px 42px; }
+  .hero h1 { font-size: clamp(48px, 14vw, 56px); }
+  .hero-actions .button { gap: 8px; padding: 0 11px; font-size: 10px; }
+  .hero-meta { font-size: 11px; }
+  .art-sticker { right: -14px; width: 84px; height: 84px; padding: 8px; font-size: 10px; }
+  .auth-wrap { padding: 24px 12px 40px; }
+  .auth-grid { box-shadow: 5px 5px 0 var(--ink); }
+  .auth-aside, .auth-form { padding: 20px; }
+  .auth-aside h1 { font-size: 36px; }
+  .dashboard { padding: 20px 10px 40px; }
+  .dash-tabs { gap: 4px; }
+  .tab-button { padding: 10px 7px; font-size: 9px; }
+  .stats { gap: 5px; }
+  .stat-card { padding: 8px; }
+  .stat-card span { font-size: 7px; }
+  .panel-body { padding: 12px; }
 }
 
 @media print {

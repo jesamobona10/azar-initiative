@@ -482,27 +482,13 @@ export function Portal() {
     window.print();
   }
 
-  function enterDemo(role: Role) {
-    const demoProfile: Profile = {
-      id: `demo-${role}`,
-      email: `${role}@azar.demo`,
-      role,
-      active: true,
-    };
-    setProfile(demoProfile);
-    setAttendees(readDemoRows());
-    setTab("register");
-    setView("dashboard");
-  }
-
   const isAdmin = profile?.role === "admin";
 
   return (
     <div className="app-shell">
       <header className="site-header">
         <button className="brand" type="button" onClick={() => setView("welcome")} aria-label="Azar Initiative home">
-          <span className="brand-mark">A<span>i</span></span>
-          <span className="brand-name">AZAR<br />INITIATIVE</span>
+          <Image className="brand-logo" src="/azar-logo.jpg" alt="" width={570} height={570} priority />
         </button>
         <div className="header-right">
           <span className="event-date">PEGI COMMUNITY <i /> 19 DEC 2026</span>
@@ -580,16 +566,7 @@ export function Portal() {
                   <button className="button button-primary" disabled={busy || DEMO_MODE} type="submit">{busy ? "SIGNING IN…" : "SIGN IN"} <span aria-hidden="true">↗</span></button>
                 </form>
               )}
-              {DEMO_MODE ? (
-                <div className="demo-box">
-                  <strong>PREVIEW THE PORTAL</strong>
-                  <span className="muted">Demo records stay in this browser. Configure Supabase before entering real attendee information.</span>
-                  <div className="demo-actions">
-                    <button className="button button-small" onClick={() => enterDemo("volunteer")}>OPEN VOLUNTEER DEMO</button>
-                    <button className="button button-small button-orange" onClick={() => enterDemo("admin")}>OPEN ADMIN DEMO</button>
-                  </div>
-                </div>
-              ) : view !== "invite" ? (
+              {!DEMO_MODE && view !== "invite" ? (
                 <button className="auth-link" type="button" onClick={handlePasswordReset}>Forgot your password?</button>
               ) : null}
             </div>
