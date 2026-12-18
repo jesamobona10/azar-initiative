@@ -49,7 +49,7 @@ a { color: inherit; }
 .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
 .hero-meta b { color: var(--blue); font-size: 16px; }
 .hero-art { position: relative; padding: 13px; border: 2px solid var(--ink); background: var(--lime); box-shadow: 9px 9px 0 var(--ink); transform: rotate(1.7deg); }
-.hero-art img { width: 100%; display: block; border: 2px solid var(--ink); aspect-ratio: .738; object-fit: cover; object-position: center; }
+.hero-art img { width: 100%; height: auto; display: block; border: 2px solid var(--ink); object-fit: contain; }
 .art-sticker { position: absolute; right: -25px; bottom: 30px; width: 117px; height: 117px; display: grid; place-items: center; padding: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--orange); box-shadow: 4px 4px 0 var(--ink); text-align: center; font: 700 14px/1.1 var(--font-display); transform: rotate(8deg); }
 .impact-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--line); border-bottom: var(--line); background: var(--white); }
 .impact-item { padding: 25px clamp(18px, 5vw, 70px); }
