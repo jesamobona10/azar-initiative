@@ -134,6 +134,23 @@ tbody tr:last-child td { border-bottom: 0; }
 .inactive { opacity: .56; }
 .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: min(390px, calc(100vw - 40px)); padding: 13px 17px; border: 2px solid var(--ink); background: var(--lime); box-shadow: 4px 4px 0 var(--ink); font-size: 12px; font-weight: 700; opacity: 1; }
 .toast.error { background: #ffd9ca; }
+.flashcard-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow-y: auto; padding: 24px; background: rgb(23 23 23 / 68%); }
+.flashcard-dialog { width: min(100%, 490px); padding: 22px; border: var(--line); background: var(--paper); box-shadow: 8px 8px 0 var(--ink); }
+.flashcard-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.flashcard-title-row h2 { margin: 5px 0 0; font: 700 24px/1 var(--font-display); }
+.flashcard-close { width: 36px; height: 36px; border: var(--line); background: var(--white); font-size: 25px; line-height: 1; cursor: pointer; }
+.flashcard { padding: 19px; border: 2px solid var(--ink); background: var(--white); box-shadow: 4px 4px 0 var(--ink); }
+.flashcard-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.flashcard-brand img { width: 58px; height: 58px; object-fit: contain; }
+.flashcard-brand span { padding: 8px 10px; background: var(--blue); color: white; font: 700 12px/1.2 var(--font-display); letter-spacing: .5px; text-align: right; }
+.flashcard-label { display: block; margin-top: 17px; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; }
+.flashcard-number { display: inline-block; margin: 6px 0 16px; padding: 5px 11px; border: 1.5px solid var(--ink); background: var(--lime); box-shadow: 3px 3px 0 var(--ink); font: 700 clamp(32px, 8vw, 48px)/1 var(--font-display); letter-spacing: -.04em; }
+.flashcard-details { display: grid; gap: 11px; }
+.flashcard-details div { display: grid; gap: 3px; padding-bottom: 8px; border-bottom: 1px solid #d5d1c8; }
+.flashcard-details span { font-size: 9px; font-weight: 800; letter-spacing: .9px; }
+.flashcard-details strong { overflow-wrap: anywhere; font: 700 16px/1.25 var(--font-display); }
+.flashcard-event { margin-top: 13px; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+.flashcard-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
 @media (max-width: 850px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(240px, .72fr); gap: 30px; }
@@ -177,6 +194,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .table-wrap { -webkit-overflow-scrolling: touch; }
   .table-wrap table { min-width: 680px; }
   .panel-body { padding: 14px; }
+  .flashcard-overlay { align-items: start; padding: 14px; }
+  .flashcard-dialog { padding: 16px; }
+  .flashcard { padding: 15px; }
   .team-row { align-items: flex-start; }
   .team-row > div { min-width: 0; overflow-wrap: anywhere; }
   .site-footer span { overflow-wrap: anywhere; }
@@ -207,6 +227,12 @@ tbody tr:last-child td { border-bottom: 0; }
 
 @media print {
   body { background: white; }
+  body * { visibility: hidden !important; }
+  .flashcard-overlay, .flashcard-overlay * { visibility: visible !important; }
+  .flashcard-overlay { position: absolute; inset: 0; display: block; overflow: visible; padding: 0; background: white; }
+  .flashcard-dialog { width: 100%; max-width: 500px; margin: 0 auto; padding: 0; border: 0; background: white; box-shadow: none; }
+  .flashcard-title-row, .flashcard-actions { display: none; }
+  .flashcard { margin: 0; box-shadow: none; }
   .site-header, .site-footer, .dash-top, .demo-banner, .dash-tabs, .stats, .auth-wrap, .toast, .panel:not(.attendance-panel) { display: none !important; }
   .dashboard { padding: 0; }
   .attendance-panel { border: 0; box-shadow: none; }

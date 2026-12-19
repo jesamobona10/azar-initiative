@@ -22,6 +22,8 @@ Without Supabase environment variables, the portal runs in **demo mode**. Demo r
 
 If the database was already initialized before the house-address field was added, run [`supabase/migrations/20261217150000_add_house_address.sql`](supabase/migrations/20261217150000_add_house_address.sql) in the Supabase SQL Editor. It adds the new column without changing existing community-area values.
 
+For an existing database, also run [`supabase/migrations/20261219010000_add_attendee_number.sql`](supabase/migrations/20261219010000_add_attendee_number.sql) to assign unique attendee numbers. New registrations show a printable `AZAR001`-style attendee card after saving.
+
 ## Access and consent
 
 - Volunteers can register attendees and read the participant roster. They cannot manage staff or update/delete attendee records.

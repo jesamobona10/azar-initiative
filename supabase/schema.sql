@@ -9,8 +9,11 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 
+create sequence public.event_attendees_attendee_number_seq;
+
 create table public.event_attendees (
   id uuid primary key default gen_random_uuid(),
+  attendee_number bigint not null default nextval('public.event_attendees_attendee_number_seq'),
   event_date date not null default date '2026-12-19',
   full_name text not null,
   age_or_range text,
@@ -28,8 +31,12 @@ create table public.event_attendees (
   photo_video_consent boolean not null default false,
   interview_audio_consent boolean not null default false,
   created_by uuid not null references public.profiles (id),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint event_attendees_attendee_number_key unique (attendee_number)
 );
+
+alter sequence public.event_attendees_attendee_number_seq
+  owned by public.event_attendees.attendee_number;
 
 create index event_attendees_created_at_idx on public.event_attendees (created_at desc);
 create index event_attendees_full_name_idx on public.event_attendees (full_name);
@@ -123,6 +130,7 @@ create policy "Admins can delete attendees"
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.event_attendees to authenticated;
+grant usage, select on sequence public.event_attendees_attendee_number_seq to authenticated;
 grant execute on function public.has_active_role(public.staff_role) to authenticated;
 grant execute on function public.is_active_staff() to authenticated;
 

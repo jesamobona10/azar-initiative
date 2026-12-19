@@ -17,6 +17,7 @@ type Profile = {
 
 type Attendee = {
   id: string;
+  attendee_number: number | string;
   event_date: string;
   full_name: string;
   age_or_range: string | null;
@@ -74,6 +75,7 @@ export function Portal() {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [registeredAttendee, setRegisteredAttendee] = useState<Attendee | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
@@ -307,13 +309,20 @@ export function Portal() {
       }
       let saved: Attendee;
       if (DEMO_MODE) {
+        const demoRows = readDemoRows();
+        const nextNumber =
+          demoRows.reduce(
+            (max, row) => Math.max(max, Number(row.attendee_number) || 0),
+            0,
+          ) + 1;
         saved = {
           ...attendee,
+          attendee_number: nextNumber,
           created_by: profile.id,
           id: crypto.randomUUID(),
           created_at: new Date().toISOString(),
         };
-        const next = [saved, ...readDemoRows()];
+        const next = [saved, ...demoRows];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } else {
         if (!client) throw new Error("Supabase is unavailable.");
@@ -328,6 +337,7 @@ export function Portal() {
       setAttendees((previous) => [saved, ...previous]);
       setSearch("");
       form.reset();
+      setRegisteredAttendee(saved);
       notify("Attendee saved to the participant list.");
     } catch (error) {
       setAttendeeError(getErrorMessage(error));
@@ -665,6 +675,76 @@ export function Portal() {
         <span>BRINGING HOPE, LOVE AND POSITIVE CHANGE TO COMMUNITIES.</span>
       </footer>
       {toast && <div className={`toast ${toast.error ? "error" : ""}`} role="status" aria-live="polite">{toast.message}</div>}
+      {registeredAttendee && (
+        <RegistrationFlashcard
+          attendee={registeredAttendee}
+          onClose={() => setRegisteredAttendee(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function RegistrationFlashcard({
+  attendee,
+  onClose,
+}: {
+  attendee: Attendee;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  const tag = `AZAR${String(attendee.attendee_number).padStart(3, "0")}`;
+
+  return (
+    <div
+      className="flashcard-overlay"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        className="flashcard-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="flashcard-dialog-title"
+      >
+        <div className="flashcard-title-row">
+          <div>
+            <span className="eyebrow">Registration complete</span>
+            <h2 id="flashcard-dialog-title">Attendee card</h2>
+          </div>
+          <button className="flashcard-close" type="button" onClick={onClose} aria-label="Close attendee card">
+            ×
+          </button>
+        </div>
+        <article className="flashcard">
+          <div className="flashcard-brand">
+            <Image src="/azar-logo.jpg" alt="Azar Initiative" width={84} height={84} />
+            <span>OUR HANDS<br />OUR STORIES</span>
+          </div>
+          <span className="flashcard-label">ATTENDEE NUMBER</span>
+          <strong className="flashcard-number">{tag}</strong>
+          <div className="flashcard-details">
+            <div><span>NAME</span><strong>{attendee.full_name}</strong></div>
+            <div><span>AGE</span><strong>{attendee.age_or_range || "—"}</strong></div>
+            <div><span>PHONE NUMBER</span><strong>{attendee.phone || "—"}</strong></div>
+          </div>
+          <div className="flashcard-event">PEGI COMMUNITY · 19 DECEMBER 2026</div>
+        </article>
+        <div className="flashcard-actions">
+          <button className="button button-outline" type="button" onClick={onClose}>DONE</button>
+          <button className="button button-primary" type="button" onClick={() => window.print()}>
+            PRINT CARD
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
