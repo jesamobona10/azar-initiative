@@ -76,6 +76,7 @@ export function Portal() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [registeredAttendee, setRegisteredAttendee] = useState<Attendee | null>(null);
+  const [editingAttendee, setEditingAttendee] = useState<Attendee | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
@@ -379,6 +380,99 @@ export function Portal() {
     }
   }
 
+  async function handleUpdateAttendee(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingAttendee || !profile?.active) return;
+
+    setBusy(true);
+    const values = new FormData(event.currentTarget);
+    const updates = {
+      full_name: String(values.get("full_name")).trim(),
+      age_or_range: String(values.get("age_or_range")).trim() || null,
+      gender: String(values.get("gender")) || null,
+      phone: String(values.get("phone")).trim() || null,
+      house_address: String(values.get("house_address")).trim() || null,
+      emergency_contact_name:
+        String(values.get("emergency_contact_name")).trim() || null,
+      emergency_contact_phone:
+        String(values.get("emergency_contact_phone")).trim() || null,
+      accessibility_needs:
+        String(values.get("accessibility_needs")).trim() || null,
+      dietary_requirements:
+        String(values.get("dietary_requirements")).trim() || null,
+      attendance_status: String(values.get("attendance_status")) as AttendanceStatus,
+      photo_video_consent: values.get("photo_video_consent") === "true",
+      interview_audio_consent: values.get("interview_audio_consent") === "true",
+    };
+
+    try {
+      let updated: Attendee;
+      if (DEMO_MODE) {
+        updated = { ...editingAttendee, ...updates };
+        const next = readDemoRows().map((row) =>
+          row.id === updated.id ? updated : row,
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } else {
+        if (!client) throw new Error("Supabase is unavailable.");
+        const { data, error } = await client
+          .from("event_attendees")
+          .update(updates)
+          .eq("id", editingAttendee.id)
+          .select()
+          .single();
+        if (error) throw error;
+        updated = data as Attendee;
+      }
+      setAttendees((previous) =>
+        previous.map((row) => (row.id === updated.id ? updated : row)),
+      );
+      setEditingAttendee(null);
+      notify("Attendee details updated.");
+    } catch (error) {
+      notify(getErrorMessage(error), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteAttendee(attendee: Attendee) {
+    if (!profile?.active) return;
+    const tag = `AZAR${String(attendee.attendee_number).padStart(3, "0")}`;
+    if (
+      !window.confirm(
+        `Delete ${attendee.full_name} (${tag})? This permanently removes the attendee record.`,
+      )
+    ) {
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (DEMO_MODE) {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(readDemoRows().filter((row) => row.id !== attendee.id)),
+        );
+      } else {
+        if (!client) throw new Error("Supabase is unavailable.");
+        const { error } = await client
+          .from("event_attendees")
+          .delete()
+          .eq("id", attendee.id);
+        if (error) throw error;
+      }
+      setAttendees((previous) =>
+        previous.filter((row) => row.id !== attendee.id),
+      );
+      notify(`${tag} attendee record deleted.`);
+    } catch (error) {
+      notify(getErrorMessage(error), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggleStaff(member: StaffMember) {
     if (DEMO_MODE) {
       setStaff((previous) =>
@@ -493,6 +587,7 @@ export function Portal() {
   }
 
   const isAdmin = profile?.role === "admin";
+  const canManageAttendees = Boolean(profile?.active);
 
   return (
     <div className="app-shell">
@@ -637,15 +732,15 @@ export function Portal() {
                       </div>
                     </div>
                     {attendeeError && <p className="form-error" role="alert">{attendeeError}</p>}
-                    <button className="button button-primary" disabled={busy} type="submit">{busy ? "SAVING…" : "SAVE ATTENDEE"} <span aria-hidden="true">↗</span></button>
+                    <button className="button button-primary" disabled={busy} type="submit">{busy ? "CREATING…" : "CREATE ATTENDEE"} <span aria-hidden="true">↗</span></button>
                   </form>
                 </div>
               </section>
-              <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} />
+              <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
             </div>
           )}
           {tab === "participants" && (
-            <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} />
+            <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
           )}
           {tab === "team" && isAdmin && (
             <section className="panel team-panel">
@@ -655,7 +750,7 @@ export function Portal() {
                   <div className="field"><label htmlFor="invite-email">INVITE VOLUNTEER BY EMAIL</label><input id="invite-email" name="email" type="email" placeholder="name@example.com" required /></div>
                   <button className="button button-orange" type="submit" disabled={busy}>{busy ? "SENDING…" : "SEND INVITE ↗"}</button>
                 </form>
-                <p className="muted">Invited volunteers can register attendees and view the roster. They cannot manage staff or change/delete records.</p>
+                <p className="muted">Active volunteers can register, edit, and delete attendee records. Managing volunteer accounts remains admin-only.</p>
                 <div className="team-list">
                   {staff.length ? staff.map((member) => (
                     <div className={`team-row ${member.active ? "" : "inactive"}`} key={member.id}>
@@ -679,6 +774,14 @@ export function Portal() {
         <RegistrationFlashcard
           attendee={registeredAttendee}
           onClose={() => setRegisteredAttendee(null)}
+        />
+      )}
+      {editingAttendee && canManageAttendees && (
+        <AttendeeEditDialog
+          attendee={editingAttendee}
+          busy={busy}
+          onClose={() => setEditingAttendee(null)}
+          onSubmit={handleUpdateAttendee}
         />
       )}
     </div>
@@ -755,12 +858,18 @@ function AttendancePanel({
   setSearch,
   exportPdf,
   exportPng,
+  canManageAttendees,
+  onEdit,
+  onDelete,
 }: {
   attendees: Attendee[];
   search: string;
   setSearch: (value: string) => void;
   exportPdf: () => void;
   exportPng: () => void;
+  canManageAttendees: boolean;
+  onEdit: (attendee: Attendee) => void;
+  onDelete: (attendee: Attendee) => void;
 }) {
   return (
     <section className="panel attendance-panel">
@@ -772,12 +881,21 @@ function AttendancePanel({
           <button className="button button-small button-orange" onClick={exportPng}>DOWNLOAD PNG</button>
         </div>
       </div>
-      <div className="table-wrap">
+      <div className={`table-wrap ${canManageAttendees ? "admin-table-wrap" : ""}`}>
         <table>
-          <thead><tr><th>Attendee</th><th>Age</th><th>Gender</th><th>House address</th><th>Phone</th><th>Status</th></tr></thead>
+          <thead><tr>{canManageAttendees && <th>Actions</th>}<th>Tag</th><th>Attendee</th><th>Age</th><th>Gender</th><th>House address</th><th>Phone</th><th>Status</th></tr></thead>
           <tbody>
             {attendees.length ? attendees.map((row) => (
               <tr key={row.id}>
+                {canManageAttendees && (
+                  <td>
+                    <div className="row-actions">
+                      <button className="button button-small" type="button" onClick={() => onEdit(row)}>EDIT</button>
+                      <button className="button button-small button-danger" type="button" onClick={() => onDelete(row)}>DELETE</button>
+                    </div>
+                  </td>
+                )}
+                <td><strong>AZAR{String(row.attendee_number).padStart(3, "0")}</strong></td>
                 <td><strong>{row.full_name}</strong></td>
                 <td>{safeText(row.age_or_range)}</td>
                 <td>{safeText(row.gender)}</td>
@@ -785,10 +903,77 @@ function AttendancePanel({
                 <td>{safeText(row.phone)}</td>
                 <td><span className={statusClass(row.attendance_status)}>{row.attendance_status}</span></td>
               </tr>
-            )) : <tr><td className="empty-state" colSpan={6}>{search ? "No participants match your search." : "No attendees registered yet. Add the first participant using the form."}</td></tr>}
+            )) : <tr><td className="empty-state" colSpan={canManageAttendees ? 8 : 7}>{search ? "No participants match your search." : "No attendees registered yet. Add the first participant using the form."}</td></tr>}
           </tbody>
         </table>
       </div>
     </section>
+  );
+}
+
+function AttendeeEditDialog({
+  attendee,
+  busy,
+  onClose,
+  onSubmit,
+}: {
+  attendee: Attendee;
+  busy: boolean;
+  onClose: () => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !busy) onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [busy, onClose]);
+
+  return (
+    <div
+      className="flashcard-overlay edit-overlay"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose();
+      }}
+    >
+      <section
+        className="edit-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-attendee-title"
+      >
+        <div className="panel-heading">
+          <div>
+            <span className="role-pill">ADMIN EDIT</span>
+            <h2 id="edit-attendee-title">Edit attendee</h2>
+            <p className="muted">
+              AZAR{String(attendee.attendee_number).padStart(3, "0")} · storage consent remains recorded.
+            </p>
+          </div>
+          <button className="flashcard-close" type="button" onClick={onClose} disabled={busy} aria-label="Close edit form">×</button>
+        </div>
+        <form className="edit-form" onSubmit={onSubmit}>
+          <div className="form-two">
+            <div className="field"><label htmlFor="edit-full-name">FULL NAME *</label><input id="edit-full-name" name="full_name" defaultValue={attendee.full_name} required /></div>
+            <div className="field"><label htmlFor="edit-age">AGE OR AGE RANGE</label><input id="edit-age" name="age_or_range" defaultValue={attendee.age_or_range || ""} /></div>
+            <div className="field"><label htmlFor="edit-gender">GENDER</label><select id="edit-gender" name="gender" defaultValue={attendee.gender || ""}><option value="">Prefer not to say / not recorded</option><option>Woman</option><option>Man</option><option>Another identity</option></select></div>
+            <div className="field"><label htmlFor="edit-phone">PHONE NUMBER</label><input id="edit-phone" name="phone" type="tel" defaultValue={attendee.phone || ""} /></div>
+            <div className="field"><label htmlFor="edit-address">HOUSE ADDRESS</label><input id="edit-address" name="house_address" defaultValue={attendee.house_address || ""} /></div>
+            <div className="field"><label htmlFor="edit-attendance">ATTENDANCE STATUS</label><select id="edit-attendance" name="attendance_status" defaultValue={attendee.attendance_status}><option value="registered">Registered</option><option value="attended">Attended / checked in</option><option value="absent">Absent</option></select></div>
+            <div className="field"><label htmlFor="edit-emergency-name">EMERGENCY CONTACT NAME</label><input id="edit-emergency-name" name="emergency_contact_name" defaultValue={attendee.emergency_contact_name || ""} /></div>
+            <div className="field"><label htmlFor="edit-emergency-phone">EMERGENCY CONTACT PHONE</label><input id="edit-emergency-phone" name="emergency_contact_phone" type="tel" defaultValue={attendee.emergency_contact_phone || ""} /></div>
+            <div className="field"><label htmlFor="edit-dietary">DIETARY REQUIREMENTS</label><input id="edit-dietary" name="dietary_requirements" defaultValue={attendee.dietary_requirements || ""} /></div>
+            <div className="field"><label htmlFor="edit-support">ACCESSIBILITY OR SUPPORT NEEDS</label><textarea id="edit-support" name="accessibility_needs" defaultValue={attendee.accessibility_needs || ""} /></div>
+            <div className="field"><span className="field-label">PHOTO / VIDEO CONSENT</span><select name="photo_video_consent" defaultValue={String(attendee.photo_video_consent)}><option value="true">Yes</option><option value="false">No</option></select></div>
+            <div className="field"><span className="field-label">INTERVIEW / AUDIO CONSENT</span><select name="interview_audio_consent" defaultValue={String(attendee.interview_audio_consent)}><option value="true">Yes</option><option value="false">No</option></select></div>
+          </div>
+          <div className="edit-actions">
+            <button className="button button-outline" type="button" disabled={busy} onClick={onClose}>CANCEL</button>
+            <button className="button button-primary" type="submit" disabled={busy}>{busy ? "SAVING…" : "SAVE CHANGES"}</button>
+          </div>
+        </form>
+      </section>
+    </div>
   );
 }

@@ -151,6 +151,14 @@ tbody tr:last-child td { border-bottom: 0; }
 .flashcard-details strong { overflow-wrap: anywhere; font: 700 16px/1.25 var(--font-display); }
 .flashcard-event { margin-top: 13px; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
 .flashcard-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.row-actions { display: flex; gap: 6px; }
+.edit-dialog { width: min(100%, 760px); max-height: min(90vh, 900px); overflow-y: auto; border: var(--line); background: var(--paper); box-shadow: 8px 8px 0 var(--ink); }
+.edit-dialog > .panel-heading { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+.edit-dialog > .panel-heading h2 { margin: 8px 0 0; }
+.edit-dialog > .panel-heading .muted { margin: 5px 0 0; font-size: 11px; }
+.edit-form { padding: 18px; }
+.edit-form .field textarea { min-height: 45px; }
+.edit-actions { position: sticky; bottom: -18px; display: flex; justify-content: flex-end; gap: 10px; margin: 20px -18px -18px; padding: 12px 18px; border-top: 1px solid #bbb; background: var(--paper); }
 
 @media (max-width: 850px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(240px, .72fr); gap: 30px; }
@@ -193,10 +201,15 @@ tbody tr:last-child td { border-bottom: 0; }
   .list-toolbar .button { width: 100%; min-height: 42px; padding: 0 8px; }
   .table-wrap { -webkit-overflow-scrolling: touch; }
   .table-wrap table { min-width: 680px; }
+  .admin-table-wrap table { min-width: 920px; }
   .panel-body { padding: 14px; }
   .flashcard-overlay { align-items: start; padding: 14px; }
   .flashcard-dialog { padding: 16px; }
   .flashcard { padding: 15px; }
+  .edit-overlay { align-items: start; padding: 10px; }
+  .edit-form { padding: 13px; }
+  .edit-actions { bottom: -13px; margin: 16px -13px -13px; padding: 10px 13px; }
+  .row-actions { flex-direction: column; }
   .team-row { align-items: flex-start; }
   .team-row > div { min-width: 0; overflow-wrap: anywhere; }
   .site-footer span { overflow-wrap: anywhere; }
@@ -229,6 +242,7 @@ tbody tr:last-child td { border-bottom: 0; }
   body { background: white; }
   body * { visibility: hidden !important; }
   .flashcard-overlay, .flashcard-overlay * { visibility: visible !important; }
+  .edit-overlay, .edit-overlay * { visibility: hidden !important; }
   .flashcard-overlay { position: absolute; inset: 0; display: block; overflow: visible; padding: 0; background: white; }
   .flashcard-dialog { width: 100%; max-width: 500px; margin: 0 auto; padding: 0; border: 0; background: white; box-shadow: none; }
   .flashcard-title-row, .flashcard-actions { display: none; }

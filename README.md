@@ -26,8 +26,7 @@ For an existing database, also run [`supabase/migrations/20261219010000_add_atte
 
 ## Access and consent
 
-- Volunteers can register attendees and read the participant roster. They cannot manage staff or update/delete attendee records.
-- Admins can read and manage attendee records, invite/deactivate volunteers, and export the roster.
+- Active volunteers can create, read, update, and delete attendee records. Admins can also manage attendee records, invite/deactivate volunteers, and export the roster.
 - Data-storage consent is required before saving. Photo/video and interview/audio consent are separate explicit yes/no choices.
 - PDF uses the browser print dialog (choose “Save as PDF”). PNG is generated locally by the browser. Exports include only attendee name, age, gender, house address, phone, and attendance status; emergency contacts, support/dietary notes, and consent details are omitted.
 - The interview guide's story answers are not part of attendee registration.

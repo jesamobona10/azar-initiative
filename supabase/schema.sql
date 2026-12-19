@@ -118,14 +118,14 @@ create policy "Active staff can register attendees"
     and data_storage_consent = true
   );
 
-create policy "Admins can update attendees"
+create policy "Active staff can update attendees"
   on public.event_attendees for update to authenticated
-  using ((select public.has_active_role('admin')))
-  with check ((select public.has_active_role('admin')));
+  using ((select public.is_active_staff()))
+  with check ((select public.is_active_staff()));
 
-create policy "Admins can delete attendees"
+create policy "Active staff can delete attendees"
   on public.event_attendees for delete to authenticated
-  using ((select public.has_active_role('admin')));
+  using ((select public.is_active_staff()));
 
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
