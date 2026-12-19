@@ -253,6 +253,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .attendance-panel .panel-heading { display: block; padding: 0 0 12px; border-bottom: 2px solid black; }
   .attendance-panel .panel-heading::after { content: "Azar Initiative · PEGI Community · 19 December 2026"; display: block; margin-top: 5px; font-size: 10px; }
   .attendance-panel .list-toolbar { display: none; }
+  .attendance-panel th:first-child, .attendance-panel td:first-child { display: none; }
+  .row-actions { display: none; }
   th, td { padding: 7px 6px; color: black; font-size: 9px; }
   .table-wrap { overflow: visible; }
   table { page-break-inside: auto; }

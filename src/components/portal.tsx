@@ -736,11 +736,11 @@ export function Portal() {
                   </form>
                 </div>
               </section>
-              <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
+              <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onViewCard={setRegisteredAttendee} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
             </div>
           )}
           {tab === "participants" && (
-            <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
+            <AttendancePanel attendees={visibleAttendees} search={search} setSearch={setSearch} exportPdf={exportPdf} exportPng={exportPng} canManageAttendees={canManageAttendees} onViewCard={setRegisteredAttendee} onEdit={setEditingAttendee} onDelete={handleDeleteAttendee} />
           )}
           {tab === "team" && isAdmin && (
             <section className="panel team-panel">
@@ -859,6 +859,7 @@ function AttendancePanel({
   exportPdf,
   exportPng,
   canManageAttendees,
+  onViewCard,
   onEdit,
   onDelete,
 }: {
@@ -868,6 +869,7 @@ function AttendancePanel({
   exportPdf: () => void;
   exportPng: () => void;
   canManageAttendees: boolean;
+  onViewCard: (attendee: Attendee) => void;
   onEdit: (attendee: Attendee) => void;
   onDelete: (attendee: Attendee) => void;
 }) {
@@ -883,18 +885,17 @@ function AttendancePanel({
       </div>
       <div className={`table-wrap ${canManageAttendees ? "admin-table-wrap" : ""}`}>
         <table>
-          <thead><tr>{canManageAttendees && <th>Actions</th>}<th>Tag</th><th>Attendee</th><th>Age</th><th>Gender</th><th>House address</th><th>Phone</th><th>Status</th></tr></thead>
+          <thead><tr><th>Actions</th><th>Tag</th><th>Attendee</th><th>Age</th><th>Gender</th><th>House address</th><th>Phone</th><th>Status</th></tr></thead>
           <tbody>
             {attendees.length ? attendees.map((row) => (
               <tr key={row.id}>
-                {canManageAttendees && (
-                  <td>
-                    <div className="row-actions">
-                      <button className="button button-small" type="button" onClick={() => onEdit(row)}>EDIT</button>
-                      <button className="button button-small button-danger" type="button" onClick={() => onDelete(row)}>DELETE</button>
-                    </div>
-                  </td>
-                )}
+                <td>
+                  <div className="row-actions">
+                    <button className="button button-small" type="button" onClick={() => onViewCard(row)}>VIEW CARD</button>
+                    {canManageAttendees && <button className="button button-small" type="button" onClick={() => onEdit(row)}>EDIT</button>}
+                    {canManageAttendees && <button className="button button-small button-danger" type="button" onClick={() => onDelete(row)}>DELETE</button>}
+                  </div>
+                </td>
                 <td><strong>AZAR{String(row.attendee_number).padStart(3, "0")}</strong></td>
                 <td><strong>{row.full_name}</strong></td>
                 <td>{safeText(row.age_or_range)}</td>
@@ -903,7 +904,7 @@ function AttendancePanel({
                 <td>{safeText(row.phone)}</td>
                 <td><span className={statusClass(row.attendance_status)}>{row.attendance_status}</span></td>
               </tr>
-            )) : <tr><td className="empty-state" colSpan={canManageAttendees ? 8 : 7}>{search ? "No participants match your search." : "No attendees registered yet. Add the first participant using the form."}</td></tr>}
+            )) : <tr><td className="empty-state" colSpan={8}>{search ? "No participants match your search." : "No attendees registered yet. Add the first participant using the form."}</td></tr>}
           </tbody>
         </table>
       </div>
